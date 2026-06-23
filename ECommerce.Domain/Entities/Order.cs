@@ -6,7 +6,8 @@ public class Order
 {
     public Guid Id { get; private set; }
     public Guid UserId { get; private set; }
-    public DateTime CreatedAt { get; private set; }   public OrderStatus Status { get; private set; }
+     public DateTime CreatedAt { get; private set; }
+    public OrderStatus Status { get; private set; }
     public decimal Total { get; private set; }
 
     // Colección de items — EF Core la gestiona como relación 1:N
@@ -24,12 +25,11 @@ public class Order
         Total     = 0;
     }
 
+    // AddItem recibe el producto ya reservado — el handler llama Reserve() primero
     public void AddItem(Product product, int quantity)
     {
-        product.ReduceStock(quantity);  // regla de negocio en el dominio
         var item = new OrderItem(Id, product.Id, product.Price, quantity);
         _items.Add(item);
         Total += item.Subtotal;
     }
 }
-

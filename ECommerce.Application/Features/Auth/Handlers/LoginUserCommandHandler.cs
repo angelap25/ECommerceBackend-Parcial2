@@ -1,61 +1,38 @@
 using MediatR;
-
 using ECommerce.Application.Interfaces;
-
 using ECommerce.Application.Features.Auth.Commands;
 using ECommerce.Application.Features.Auth.DTOs;
+using ECommerce.Domain.Exceptions;
 
 namespace ECommerce.Application.Features.Auth.Handlers;
 
 public class LoginUserCommandHandler
-    : IRequestHandler<
-        LoginUserCommand,
-        AuthResponseDto>
+    : IRequestHandler<LoginUserCommand, AuthResponseDto>
 {
-    private readonly IUserRepository
-        _userRepository;
-
-    private readonly IJwtService
-        _jwtService;
+    private readonly IUserRepository _userRepository;
+    private readonly IJwtService _jwtService;
 
     public LoginUserCommandHandler(
         IUserRepository userRepository,
         IJwtService jwtService)
     {
         _userRepository = userRepository;
-
         _jwtService = jwtService;
     }
 
-    public async Task<AuthResponseDto>
-        Handle(
-            LoginUserCommand request,
-            CancellationToken cancellationToken)
+    public async Task<AuthResponseDto> Handle(
+        LoginUserCommand request,
+        CancellationToken cancellationToken)
     {
-        var user =
-            await _userRepository
-                .GetByEmailAsync(
-                    request.Email);
+        var user = await _userRepository.GetByEmailAsync(request.Email);
 
-        if (user is null)
+        if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
         {
-            throw new Exception(
-                "Invalid credentials");
+            // DomainRuleException → 422, no revelar si el email existe o no
+            throw new DomainRuleException("Credenciales inválidas");
         }
 
-        var validPassword =
-            BCrypt.Net.BCrypt.Verify(
-                request.Password,
-                user.PasswordHash);
-
-        if (!validPassword)
-        {
-            throw new Exception(
-                "Invalid credentials");
-        }
-
-        var token =
-            _jwtService.GenerateToken(user);
+        var token = _jwtService.GenerateToken(user);
 
         return new AuthResponseDto
         {

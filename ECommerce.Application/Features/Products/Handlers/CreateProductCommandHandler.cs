@@ -1,9 +1,6 @@
 using MediatR;
-
 using ECommerce.Application.Interfaces;
-
 using ECommerce.Domain.Entities;
-
 using ECommerce.Application.Features.Products.Commands;
 
 namespace ECommerce.Application.Features.Products.Handlers;
@@ -11,14 +8,10 @@ namespace ECommerce.Application.Features.Products.Handlers;
 public class CreateProductCommandHandler
     : IRequestHandler<CreateProductCommand, Guid>
 {
-    private readonly IProductRepository
-        _repository;
+    private readonly IProductRepository _repository;
 
-    public CreateProductCommandHandler(
-        IProductRepository repository)
-    {
-        _repository = repository;
-    }
+    public CreateProductCommandHandler(IProductRepository repository)
+        => _repository = repository;
 
     public async Task<Guid> Handle(
         CreateProductCommand request,
@@ -31,7 +24,7 @@ public class CreateProductCommandHandler
             request.Stock,
             request.CategoryId);
 
-        await _repository.AddAsync(product);
+        await _repository.AddAsync(product, cancellationToken);
 
         return product.Id;
     }

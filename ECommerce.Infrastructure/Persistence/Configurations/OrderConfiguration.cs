@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ECommerce.Domain.Entities;
+
+namespace ECommerce.Infrastructure.Persistence.Configurations;
+
 public class OrderConfiguration : IEntityTypeConfiguration<Order>
 {
     public void Configure(EntityTypeBuilder<Order> builder)
@@ -22,7 +25,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         // Relación 1:N con OrderItems — cascade delete
         builder.HasMany(o => o.Items)
-               .WithOne()  // OrderItem no navega a Order
+               .WithOne()
                .HasForeignKey(i => i.OrderId)
                .OnDelete(DeleteBehavior.Cascade);
     }

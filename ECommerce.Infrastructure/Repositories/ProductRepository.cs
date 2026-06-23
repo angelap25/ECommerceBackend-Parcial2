@@ -1,36 +1,51 @@
 using Microsoft.EntityFrameworkCore;
-
 using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Entities;
 using ECommerce.Infrastructure.Persistence;
 
 namespace ECommerce.Infrastructure.Repositories;
 
-public class ProductRepository
-    : IProductRepository
+public class ProductRepository : IProductRepository
 {
-    private readonly ApplicationDbContext
-        _context;
+    private readonly ApplicationDbContext _ctx;
 
-    public ProductRepository(
-        ApplicationDbContext context)
+    public ProductRepository(ApplicationDbContext ctx) => _ctx = ctx;
+
+    public async Task<Product?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => await _ctx.Products.FindAsync(new object[] { id }, ct);
+
+    // AsNoTracking() en lecturas — reduce consumo de memoria
+    public async Task<IEnumerable<Product>> GetAllAsync(CancellationToken ct = default)
+        => await _ctx.Products.AsNoTracking().ToListAsync(ct);
+
+    public async Task<IEnumerable<Product>> SearchByNameAsync(string term, CancellationToken ct = default)
+        => await _ctx.Products
+            .AsNoTracking()
+            .Where(p => p.Name.Contains(term))
+            .ToListAsync(ct);
+
+    public async Task<bool> ExistsAsync(Guid id, CancellationToken ct = default)
+        => await _ctx.Products.AnyAsync(p => p.Id == id, ct);
+
+    public async Task AddAsync(Product product, CancellationToken ct = default)
     {
-        _context = context;
+        await _ctx.Products.AddAsync(product, ct);
+        await _ctx.SaveChangesAsync(ct);
     }
 
-    public async Task<IEnumerable<Product>>
-        GetAllAsync()
+    public async Task UpdateAsync(Product product, CancellationToken ct = default)
     {
-        return await _context.Products
-            .ToListAsync();
+        _ctx.Products.Update(product);
+        await _ctx.SaveChangesAsync(ct);
     }
 
-    public async Task AddAsync(
-        Product product)
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
-        await _context.Products
-            .AddAsync(product);
-
-        await _context.SaveChangesAsync();
+        var product = await _ctx.Products.FindAsync(new object[] { id }, ct);
+        if (product is not null)
+        {
+            _ctx.Products.Remove(product);
+            await _ctx.SaveChangesAsync(ct);
+        }
     }
 }

@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ECommerce.Domain.Entities;
 
+namespace ECommerce.Infrastructure.Persistence.Configurations;
+
 public class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
@@ -20,7 +22,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.Property(p => p.Price)
                .IsRequired()
-               .HasColumnType("decimal(18,2)");  // precisión monetaria
+               .HasColumnType("decimal(18,2)");
 
         builder.Property(p => p.Stock)
                .IsRequired()

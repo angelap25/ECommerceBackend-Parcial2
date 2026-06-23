@@ -43,15 +43,38 @@ public class Product
         Stock -= quantity;
     }
 
-public void Reserve(int quantity)
-{
-    if (quantity <= 0)
-        throw new DomainRuleException("Quantity must be positive");
+    public void UpdateDetails(
+        string name,
+        string description,
+        decimal price,
+        int stock,
+        Guid categoryId)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new DomainRuleException("El nombre del producto es obligatorio.");
+        if (price < 0)
+            throw new DomainRuleException("El precio no puede ser negativo.");
+        if (stock < 0)
+            throw new DomainRuleException("El stock no puede ser negativo.");
+        if (categoryId == Guid.Empty)
+            throw new DomainRuleException("La categoría es obligatoria.");
 
-    if (quantity > Stock)
-        throw new InsufficientStockException(quantity, Stock);
+        Name = name;
+        Description = description;
+        Price = price;
+        Stock = stock;
+        CategoryId = categoryId;
+    }
 
-    Stock -= quantity;
-}
+    public void Reserve(int quantity)
+    {
+        if (quantity <= 0)
+            throw new DomainRuleException("Quantity must be positive");
+
+        if (quantity > Stock)
+            throw new InsufficientStockException(quantity, Stock);
+
+        Stock -= quantity;
+    }
 
 }

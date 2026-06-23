@@ -15,18 +15,17 @@ public static class InfrastructureServiceExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        // DbContext — Scoped: una instancia por request HTTP
         services.AddDbContext<ApplicationDbContext>(options =>
-        {
             options.UseSqlite(
-                configuration.GetConnectionString("DefaultConnection"));
-        });
+                configuration.GetConnectionString("DefaultConnection")));
 
+        // Repositorios — Scoped: una instancia por request HTTP
         services.AddScoped<IProductRepository, ProductRepository>();
-
+        services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
 
         services.AddScoped<IJwtService, JwtService>();
-
 
         return services;
     }
